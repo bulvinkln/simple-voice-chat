@@ -82,7 +82,13 @@ public class SimpleVoiceChatVelocity extends VoiceProxy {
 
     @Override
     public List<BackendServer> getBackendServers() {
-        return proxyServer.getAllServers().stream().map(server -> new BackendServer(server.getServerInfo().getName(), server.getServerInfo().getAddress())).toList();
+        return proxyServer.getAllServers().stream().map(server -> {
+            InetSocketAddress address = server.getServerInfo().getAddress();
+            if (address.isUnresolved()) {
+                address = new InetSocketAddress(address.getHostString(), address.getPort());
+            }
+            return new BackendServer(server.getServerInfo().getName(), address);
+        }).toList();
     }
 
     @Subscribe

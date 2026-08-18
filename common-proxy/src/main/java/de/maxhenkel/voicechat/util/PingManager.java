@@ -14,7 +14,11 @@ public class PingManager {
     public static InetSocketAddress withPort(SocketAddress address, int newPort) {
         InetSocketAddress inetAddress = (InetSocketAddress) address;
         if (inetAddress.isUnresolved()) {
-            return InetSocketAddress.createUnresolved(inetAddress.getHostString(), newPort);
+            // Force resolution via the hostname; InetSocketAddress(host, port) is lazy and
+            // will resolve on first getAddress() call. Returning createUnresolved here
+            // causes DatagramSocket.send() to throw "unresolved address" on Velocity >= 3.4
+            // because ServerInfo#address is lazily resolved.
+            return new InetSocketAddress(inetAddress.getHostString(), newPort);
         }
         return new InetSocketAddress(inetAddress.getAddress(), newPort);
     }
